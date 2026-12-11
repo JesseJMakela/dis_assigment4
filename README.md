@@ -48,5 +48,5 @@ The CSV has 18,045 rows; 45 duplicate `Transaction_ID`s are removed, leaving 18,
 
 This project was made with the help of an AI assistant, Claude (Anthropic), used through Claude Code.
 The AI wrote the program code, this README and the demo video (an automated browser recording
-with captions). I set the requirements, made the design choices (web front end, video content)
+with captions). I set the requirements, made the design choices
 and approved the plan. I am responsible for the submitted work.

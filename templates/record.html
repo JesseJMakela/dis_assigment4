@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card">
+  <h2>Record {{ tid }}
+    {% if pg and mongo %}<span class="tag Both">Both</span>{% elif pg %}<span class="tag PostgreSQL">PostgreSQL</span>
+    {% elif mongo %}<span class="tag MongoDB">MongoDB</span>{% endif %}</h2>
+  {% if not pg and not mongo %}<p>Record not found in either database.</p>{% else %}
+  <form method="post" action="{{ url_for('update', tid=tid) }}">
+    Change
+    <select name="field" id="edit-field">{% for c in columns[1:] %}<option>{{ c }}</option>{% endfor %}</select>
+    to <input name="value" id="edit-value" size="24">
+    <button id="save">Save</button>
+  </form>
+  <form method="post" action="{{ url_for('delete', tid=tid) }}" style="margin-top:8px"
+        onsubmit="return confirm('Delete {{ tid }}?')">
+    <button class="danger" id="delete">Delete record</button>
+  </form>
+  {% if shared %}<p style="font-size:13px;color:#555">Shared record: changes are written to PostgreSQL (primary) and replicated to MongoDB.</p>{% endif %}
+  {% endif %}
+</div>
+
+{% if pg or mongo %}
+<div class="card">
+  <table>
+    <tr><th>Field</th><th>PostgreSQL</th><th>MongoDB</th></tr>
+    {% for c in columns %}
+    {% set a = pg[c] if pg else none %}{% set b = mongo[c] if mongo else none %}
+    <tr class="{{ 'diff' if pg and mongo and a != b }}">
+      <td>{{ c }}</td>
+      <td>{% if pg %}{{ a if a is not none else '' }}{% else %}<i>not stored</i>{% endif %}</td>
+      <td>{% if mongo %}{{ b if b is not none else '' }}{% else %}<i>not stored</i>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

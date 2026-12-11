@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card" id="data">
+  <h2>Data in the databases</h2>
+  <div class="stats">
+    <div class="stat">PostgreSQL rows<b>{{ s.pg_total }}</b></div>
+    <div class="stat">MongoDB documents<b>{{ s.mongo_total }}</b></div>
+    <div class="stat">Only PostgreSQL<b>{{ s.pg_only }}</b></div>
+    <div class="stat">Only MongoDB<b>{{ s.mongo_only }}</b></div>
+    <div class="stat">In both<b>{{ s.shared }}</b></div>
+  </div>
+  <form method="post" action="{{ url_for('load') }}" style="margin-top:14px">
+    <button id="load">Reset &amp; load CSV into databases</button>
+  </form>
+</div>
+
+<div class="card" id="replication">
+  <h2>Replication (PostgreSQL = primary → MongoDB = replica)</h2>
+  <p>Link to replica: <span class="{{ 'up' if link else 'down' }}" id="link-state">{{ 'UP' if link else 'DOWN' }}</span>
+     &nbsp; Pending changes in replication log: <b id="pending">{{ s.pending }}</b></p>
+  <form class="inline" method="post" action="{{ url_for('toggle_link') }}">
+    <button id="toggle-link">{{ 'Take link DOWN (simulate failure)' if link else 'Bring link UP' }}</button></form>
+  <form class="inline" method="post" action="{{ url_for('sync') }}"><button id="sync">Sync pending now</button></form>
+  <a href="{{ url_for('index', check=1) }}#replication"><button id="check">Check consistency</button></a>
+  <form class="inline" method="post" action="{{ url_for('repair') }}"><button id="repair">Repair replica</button></form>
+
+  {% if check %}
+  <div id="check-result" style="margin-top:12px">
+    <b>Consistency check:</b> {{ check[0] }} shared records compared,
+    {% if check[1] %}<span class="down">{{ check[1]|length }} difference(s)</span>
+      <table style="margin-top:6px"><tr><th>Transaction</th><th>Difference</th></tr>
+      {% for tid, d in check[1][:10] %}<tr><td>{{ tid }}</td><td>{{ d }}</td></tr>{% endfor %}</table>
+    {% else %}<span class="up">all copies identical ✓</span>{% endif %}
+  </div>
+  {% endif %}
+
+  <h3 style="font-size:15px">Replication log (latest)</h3>
+  <table>
+    <tr><th>#</th><th>Transaction</th><th>Operation</th><th>Field</th><th>New value</th><th>Status</th><th>Created</th><th>Applied</th></tr>
+    {% for e in s.log %}
+    <tr><td>{{ e.id }}</td><td>{{ e.transaction_id }}</td><td>{{ e.op }}</td><td>{{ e.field or '' }}</td>
+        <td>{{ e.new_value if e.new_value is not none else '' }}</td>
+        <td class="{{ 'up' if e.status == 'done' else 'down' }}">{{ e.status }}</td>
+        <td>{{ e.created_at.strftime('%H:%M:%S') }}</td><td>{{ e.applied_at.strftime('%H:%M:%S') if e.applied_at else '' }}</td></tr>
+    {% else %}<tr><td colspan="8">No changes yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+__pycache__/
+*.docx
+demo_video.mp4
+demo_tmp/
+record_demo.py

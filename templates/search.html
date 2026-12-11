@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card">
+  <h2>Search</h2>
+  <form method="get">
+    <select name="scope" id="scope">
+      <option value="all" {{ 'selected' if scope == 'all' }}>All databases</option>
+      <option value="pg" {{ 'selected' if scope == 'pg' }}>PostgreSQL only</option>
+      <option value="mongo" {{ 'selected' if scope == 'mongo' }}>MongoDB only</option>
+    </select>
+    <select name="field" id="field">
+      {% for f in fields %}<option value="{{ f }}" {{ 'selected' if f == field }}>{{ f }}</option>{% endfor %}
+    </select>
+    <input name="q" id="q" value="{{ q }}" placeholder="search text (empty = everything)" size="32">
+    <button id="search">Search</button>
+  </form>
+</div>
+
+{% if results is not none %}
+<div class="card">
+  <h2 id="result-count">{{ results|length }} result(s){% if results|length > 100 %} – showing first 100{% endif %}</h2>
+  <table>
+    <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}<th>Stored in</th></tr>
+    {% for r in results[:100] %}
+    <tr>
+      <td><a href="{{ url_for('record', tid=r.transaction_id) }}">{{ r.transaction_id }}</a></td>
+      {% for c in columns[1:] %}<td>{{ r[c] if r[c] is not none else '' }}</td>{% endfor %}
+      <td><span class="tag {{ r.location }}">{{ r.location }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}
